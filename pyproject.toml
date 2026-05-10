@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "healthcare-xai"
+version = "0.1.0"
+description = "Explainable AI toolkit for healthcare: clinical SHAP, medical Grad-CAM, patient LIME, and FDA documentation"
+readme = "README.md"
+license = {text = "Apache-2.0"}
+requires-python = ">=3.9"
+authors = [{name = "Aravind Kumar Kalusivalingam"}]
+keywords = ["explainable-ai", "healthcare", "shap", "grad-cam", "lime", "fda", "medical-imaging", "clinical-ai"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Healthcare Industry",
+    "Intended Audience :: Science/Research",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Scientific/Engineering :: Medical Science Apps.",
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3",
+]
+dependencies = [
+    "shap>=0.42",
+    "lime>=0.2",
+    "numpy>=1.24",
+    "pandas>=2.0",
+    "matplotlib>=3.7",
+    "Pillow>=10.0",
+]
+
+[project.optional-dependencies]
+imaging = ["torch>=2.0", "torchvision>=0.15", "pytorch-grad-cam>=1.5"]
+all = ["healthcare-xai[imaging]"]
+
+[project.urls]
+Homepage = "https://github.com/aravindkumar/healthcare-xai"
+Documentation = "https://github.com/aravindkumar/healthcare-xai#readme"
+Issues = "https://github.com/aravindkumar/healthcare-xai/issues"

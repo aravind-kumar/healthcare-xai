@@ -1,0 +1,207 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>healthcare-xai</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;max-width:900px;margin:40px auto;padding:0 20px;line-height:1.6;color:#24292e}h1{border-bottom:1px solid #eaecef;padding-bottom:10px}h2{border-bottom:1px solid #eaecef;padding-bottom:8px;margin-top:30px}h3{margin-top:24px}code{background:#f6f8fa;padding:2px 6px;border-radius:3px;font-size:85%}pre{background:#f6f8fa;padding:16px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}img{max-width:100%;border:1px solid #e1e4e8;border-radius:6px;margin:10px 0}table{border-collapse:collapse;width:100%}th,td{border:1px solid #e1e4e8;padding:8px 12px;text-align:left}th{background:#f6f8fa}hr{border:none;border-top:1px solid #eaecef;margin:24px 0}a{color:#0366d6}em{color:#6a737d}</style>
+</head><body><h1>healthcare-xai</h1>
+<p><strong>Explainable AI toolkit for healthcare</strong> — clinical SHAP, medical Grad-CAM, patient LIME, and FDA documentation generation.</p>
+<p><a href="https://opensource.org/licenses/Apache-2.0"><img alt="License" src="https://img.shields.io/badge/License-Apache_2.0-blue.svg" /></a>
+<a href="https://www.python.org/downloads/"><img alt="Python 3.9+" src="https://img.shields.io/badge/python-3.9+-blue.svg" /></a></p>
+<hr />
+<h2>Why This Exists</h2>
+<p>AI in healthcare faces a critical explainability gap:</p>
+<ul>
+<li><strong>FDA</strong> formalized explainability as mandatory for AI medical devices (January 2025)</li>
+<li><strong>Physicians</strong> rank transparency as the #1 factor for trusting AI (56.3%, p&lt;.001)</li>
+<li><strong>Patients</strong> cannot provide informed consent for AI-driven care they don't understand</li>
+<li><strong>Bias</strong> in healthcare AI remains undetectable without explainability tools</li>
+</ul>
+<p>Generic XAI libraries (SHAP, LIME, Grad-CAM) exist but don't address healthcare-specific needs: clinical terminology, FDA documentation requirements, bias detection across patient demographics, or medical imaging formats.</p>
+<p><strong>healthcare-xai</strong> bridges this gap.</p>
+<hr />
+<h2>The Problem This Solves</h2>
+<p>Healthcare AI has a deployment bottleneck — not a capability problem, but a trust and transparency problem:</p>
+<table>
+<thead>
+<tr>
+<th>Gap</th>
+<th>Evidence</th>
+<th>What healthcare-xai Addresses</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>FDA Approval Bottleneck</strong></td>
+<td>Only ~1,250 AI devices authorized despite $36B+ market. FDA's January 2025 guidance now mandates explainability for AI medical devices.</td>
+<td><code>FDADocGenerator</code> produces explainability documentation aligned with FDA requirements — feature importance tables, sensitivity analyses, bias reports.</td>
+</tr>
+<tr>
+<td><strong>Physician Trust Crisis</strong></td>
+<td>57% of radiologists don't use AI routinely despite 85% believing it helps. Transparency is the #1 trust factor (56.3%, p&lt;.001).</td>
+<td><code>ClinicalSHAP</code> translates model outputs into clinical language physicians understand: "elevated risk driven by troponin (35%), age (25%)."</td>
+</tr>
+<tr>
+<td><strong>Diagnostic Accuracy Gap</strong></td>
+<td>Physicians achieve 92.8% accuracy with AI explanations vs. 23.6% without — a 4x difference when AI is wrong.</td>
+<td><code>MedicalGradCAM</code> provides visual verification so radiologists can confirm AI focuses on pathology, not imaging artifacts.</td>
+</tr>
+<tr>
+<td><strong>Hidden Bias</strong></td>
+<td>A widely-used algorithm systematically disadvantaged Black patients; correcting bias doubled identification of affected patients (17.7% → 46.5%).</td>
+<td><code>ClinicalSHAP.bias_report()</code> detects when models rely on race, zip code, or socioeconomic proxies — before deployment, not after patient harm.</td>
+</tr>
+<tr>
+<td><strong>Informed Consent Barrier</strong></td>
+<td>Patients cannot meaningfully consent to AI-driven care they don't understand. Legal scholars identify this as a consent-validity challenge.</td>
+<td><code>PatientLIME</code> generates plain-language explanations patients and clinicians can discuss during care decisions.</td>
+</tr>
+</tbody>
+</table>
+<p>Generic XAI tools (SHAP, LIME, Grad-CAM) provide the mathematical foundations but leave a critical implementation gap: they output raw numbers and tensors, not clinical explanations, FDA-ready documentation, or demographic bias reports. <strong>healthcare-xai</strong> is the translation layer that makes these methods deployable in real clinical settings.</p>
+<hr />
+<h2>Installation</h2>
+<pre><code class="language-bash"># Core (SHAP + LIME)
+pip install healthcare-xai
+
+# With medical imaging support (Grad-CAM)
+pip install healthcare-xai[imaging]
+</code></pre>
+<hr />
+<h2>Features</h2>
+<h3>1. Clinical SHAP — Explain a Diagnosis</h3>
+<pre><code class="language-python">from healthcare_xai import ClinicalSHAP
+
+explainer = ClinicalSHAP(model, training_data)
+explanation = explainer.explain_patient(patient_record)
+print(explanation)
+</code></pre>
+<p>Output:</p>
+<pre><code>Clinical Explanation — Top Contributing Factors:
+  worst concave points = 0.1015  (↑ increases risk, 19% contribution)
+  worst perimeter = 96.05  (↑ increases risk, 15% contribution)
+  mean concave points = 0.03821  (↑ increases risk, 14% contribution)
+  worst texture = 24.64  (↑ increases risk, 9% contribution)
+  worst area = 677.9  (↑ increases risk, 8% contribution)
+</code></pre>
+<p><strong>Patient-level waterfall plot:</strong></p>
+<p><img alt="SHAP Patient Explanation" src="file:///Users/kumarknz/Downloads/healthcare-xai/docs/images/shap_patient.png" /></p>
+<p><strong>Cohort-level feature importance:</strong></p>
+<p><img alt="SHAP Cohort Analysis" src="file:///Users/kumarknz/Downloads/healthcare-xai/docs/images/shap_cohort.png" /></p>
+<hr />
+<h3>2. Bias Detection — Demographic Disparity Analysis</h3>
+<pre><code class="language-python">bias_report = explainer.bias_report(test_data, sensitive_col=&quot;race&quot;)
+</code></pre>
+<p>Compares SHAP feature importance across demographic subgroups and flags proxy variables that may introduce discriminatory outcomes.</p>
+<p><img alt="Bias Detection" src="file:///Users/kumarknz/Downloads/healthcare-xai/docs/images/bias_comparison.png" /></p>
+<hr />
+<h3>3. Patient LIME — Plain-Language Explanations</h3>
+<pre><code class="language-python">from healthcare_xai import PatientLIME
+
+explainer = PatientLIME(training_data, feature_names, class_names=[&quot;Malignant&quot;, &quot;Benign&quot;])
+explanation = explainer.explain_patient(model.predict_proba, patient_record)
+print(explanation.plain_language)
+</code></pre>
+<p>Output:</p>
+<pre><code>Prediction: Benign (99% confidence)
+
+Key factors for this patient:
+  • worst concave points &lt;= 0.13  — supports this prediction (weight: +0.322)
+  • mean concave points &lt;= 0.05  — supports this prediction (weight: +0.148)
+  • worst perimeter &lt;= 104.80  — supports this prediction (weight: +0.089)
+</code></pre>
+<p><img alt="LIME Patient Explanation" src="file:///Users/kumarknz/Downloads/healthcare-xai/docs/images/lime_patient.png" /></p>
+<hr />
+<h3>4. Medical Grad-CAM — Visual Explanations for Imaging AI</h3>
+<pre><code class="language-python">from healthcare_xai import MedicalGradCAM
+
+explainer = MedicalGradCAM(model, target_layer=model.features[-1])
+result = explainer.explain_image(&quot;chest_xray.png&quot;, class_idx=1,
+                                 label_map={0: &quot;Normal&quot;, 1: &quot;Pneumonia&quot;})
+result.save(&quot;explanation.png&quot;)
+</code></pre>
+<p>Produces side-by-side visualization: <strong>Original | Heatmap | Overlay</strong> showing which image regions drove the diagnosis. Designed for radiology, pathology, and dermatology imaging modalities.</p>
+<p><img alt="Grad-CAM Chest X-ray" src="file:///Users/kumarknz/Downloads/healthcare-xai/docs/images/gradcam_chest_xray.png" /></p>
+<p><em>Example: DenseNet121 attention map on a chest X-ray showing which regions the model focused on for classification. High-attention areas (red/yellow) indicate diagnostically relevant regions.</em></p>
+<hr />
+<h3>5. FDA Documentation Generator</h3>
+<pre><code class="language-python">from healthcare_xai import FDADocGenerator
+
+gen = FDADocGenerator(model_name=&quot;LungCAD v2.1&quot;, intended_use=&quot;Lung nodule detection&quot;)
+gen.add_shap_analysis(shap_values, feature_names, test_data)
+gen.add_bias_analysis(test_data, predictions, sensitive_cols=[&quot;race&quot;, &quot;sex&quot;, &quot;age_group&quot;])
+gen.generate(&quot;fda_explainability_report.md&quot;)
+</code></pre>
+<p>Generates a structured report aligned with FDA January 2025 guidance, including:
+- Global feature importance tables
+- Demographic subgroup performance analysis
+- Sensitivity analyses
+- Audit-ready Markdown and JSON output</p>
+<hr />
+<h2>Module Reference</h2>
+<table>
+<thead>
+<tr>
+<th>Module</th>
+<th>Purpose</th>
+<th>Key Methods</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ClinicalSHAP</code></td>
+<td>Feature attribution with clinical formatting</td>
+<td><code>explain_patient()</code>, <code>bias_report()</code>, <code>plot_patient()</code>, <code>plot_cohort()</code></td>
+</tr>
+<tr>
+<td><code>MedicalGradCAM</code></td>
+<td>Visual explainability for medical imaging</td>
+<td><code>explain_image()</code>, <code>explain_batch()</code></td>
+</tr>
+<tr>
+<td><code>PatientLIME</code></td>
+<td>Plain-language individual explanations</td>
+<td><code>explain_patient()</code>, <code>explain_cohort()</code></td>
+</tr>
+<tr>
+<td><code>FDADocGenerator</code></td>
+<td>FDA submission documentation</td>
+<td><code>add_shap_analysis()</code>, <code>add_bias_analysis()</code>, <code>add_sensitivity_analysis()</code>, <code>generate()</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>Regulatory Alignment</h2>
+<p>This toolkit is designed to support compliance with:</p>
+<ul>
+<li><strong>FDA</strong> Draft Guidance on AI-Enabled Device Software Functions (January 2025)</li>
+<li><strong>FDA/Health Canada/MHRA</strong> Transparency Guiding Principles for ML-Enabled Medical Devices (June 2024)</li>
+<li><strong>VA</strong> Trustworthy AI Framework "Transparent and Explainable" principle</li>
+<li><strong>EU AI Act</strong> Article 13 transparency requirements for high-risk AI systems</li>
+<li><strong>AMA</strong> Policy on Explainable Clinical AI Tools (June 2025)</li>
+</ul>
+<hr />
+<h2>Examples</h2>
+<p>See the <a href="examples/"><code>examples/</code></a> directory:</p>
+<ul>
+<li><strong><code>breast_cancer_explainability.py</code></strong> — Full pipeline: Clinical SHAP + Patient LIME + FDA report generation using the sklearn breast cancer dataset</li>
+<li><strong><code>chest_xray_gradcam.py</code></strong> — Medical imaging: Grad-CAM visual explainability on chest X-rays using DenseNet121</li>
+</ul>
+<pre><code class="language-bash">python examples/breast_cancer_explainability.py
+python examples/chest_xray_gradcam.py
+</code></pre>
+<hr />
+<h2>Citation</h2>
+<p>If you use this toolkit in your research, please cite:</p>
+<pre><code class="language-bibtex">@software{kalusivalingam2026healthcarexai,
+  author = {Kalusivalingam, Aravind Kumar},
+  title = {healthcare-xai: Explainable AI Toolkit for Healthcare},
+  year = {2026},
+  url = {https://github.com/aravindkumar/healthcare-xai}
+}
+</code></pre>
+<h3>Related Publications</h3>
+<ul>
+<li>Kalusivalingam, A.K. "Leveraging SHAP and LIME for Enhanced Explainability in AI-Driven Diagnostic Systems" (IEEE, 2024)</li>
+<li>Kalusivalingam, A.K. "Enhancing Diagnostic Accuracy in Medical Imaging Through CNNs and Transfer Learning" (2024)</li>
+<li>Kalusivalingam, A.K. "Multimodal Deep Learning for Early Detection of Lung, Breast, and Skin Cancer" (ICICET 2025, Best Paper Award)</li>
+</ul>
+<hr />
+<h2>License</h2>
+<p>Apache License 2.0 — see <a href="LICENSE">LICENSE</a> for details.</p></body></html>
